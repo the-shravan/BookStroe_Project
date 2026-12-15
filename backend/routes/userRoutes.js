@@ -1,8 +1,8 @@
 import express from 'express'
-import { register } from '../controllers/userControler.js'
+import { signup,login } from '../src/controller.js/userController.js'
 
-const route = express.Router()
+const userRouter = express.Router()
 
-route.post('/register', register)
-
-export default route
+userRouter.post('/signup', signup)
+userRouter.post('/login',login)
+export default userRouter

@@ -1,17 +1,38 @@
 import React from 'react'
 import Signup from './Signup'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from "react-hook-form"
+import axios from 'axios'
+import { toast } from 'react-toastify'
+import { useAuth } from '../context/AuthProvider'
 const Login = () => {
+    const [, setAuthUser] = useAuth()
+    const navigate = useNavigate()
     const {
         register,
         handleSubmit,
         formState: { errors },
-    } = useForm({
-        defaultValues: { email: "", password: '' },
-    })
+    } = useForm()
 
-    const onSubmit = (data) => console.log(data)
+    const onSubmit = async (data) => {
+        const backendData = {
+            email: data.email,
+            password: data.password
+        }
+        console.log(data)
+        try {
+            const res = await axios.post("http://localhost:8000/user/login", backendData);
+            if (res.data) {
+                toast.success("login successfull ")
+                localStorage.setItem("users", JSON.stringify(res.data))
+                setAuthUser(res.data)
+                document.getElementById('my_modal_3')?.close();
+                navigate('/')
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || error.message)
+        }
+    }
 
 
     return (
